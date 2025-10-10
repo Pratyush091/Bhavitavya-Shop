@@ -36,6 +36,10 @@ export function Navbar() {
     { name: "Home", page: "home" },
     { name: "Gallery", page: "shop" },
     { name: "Portfolio", page: "portfolio" },
+    { name: "Project", page: "project" },
+    { name: "Community", page: "community" },
+    { name: "Exhibition", page: "exhibition" },
+    { name: "Art AI", page: "art-ai" },
     { name: "Contact", page: "contact" },
   ];
 
