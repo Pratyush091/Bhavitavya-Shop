@@ -2,12 +2,16 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ProductCard } from '../components/ProductCard';
 import { GalleryFilter } from '../components/GalleryFilter';
-import { artworks } from '../data/artworks';
+// import { artworks } from '../data/artworks';
+import { useApp, Artwork } from "../contexts/AppContext";
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Search, SlidersHorizontal, Grid3x3, Grid2x2 } from 'lucide-react';
 
 export function ShopPage() {
+  const { allArtworks, setAllArtworks } = useApp();
+  const artworks = allArtworks;
+  
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [gridCols, setGridCols] = useState(3);

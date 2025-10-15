@@ -8,6 +8,7 @@ import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 import session from "express-session";
 import authRoutes from "./routes/auth.js";
+import artworkRoutes from "./routes/artworks.js";
 import passport from "passport";
 import "./config/passport.js"; // 👈 import Google strategy
 
@@ -82,6 +83,8 @@ app.post("/verify-payment", (req, res) => {
 
 // ✅ Auth routes
 app.use("/api/auth", authRoutes);
+
+app.use("/api/artworks", artworkRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));

@@ -146,6 +146,10 @@ interface AppContextType {
   exhibitions: Exhibition[];
   registerForExhibition: (exhibitionId: string) => void;
 
+  //Artwork / Products
+  allArtworks: Artwork[];
+  setAllArtworks: (artworks: Artwork[]) => void;
+
   // UI State
   showLoginModal: boolean;
   setShowLoginModal: (show: boolean) => void;
@@ -181,6 +185,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Exhibitions state
   const [exhibitions, setExhibitions] = useState<Exhibition[]>(mockExhibitions);
+
+  // 🔹 Artworks state
+  const [allArtworks, setAllArtworks] = useState<Artwork[]>([]);
+
 
   const isLoggedIn = !!user;
   const isAdmin = !!user?.isAdmin;
@@ -545,6 +553,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Exhibitions
       exhibitions,
       registerForExhibition,
+
+      // 🔹 Artworks
+      allArtworks,
+      setAllArtworks,
 
       // UI State
       showLoginModal,

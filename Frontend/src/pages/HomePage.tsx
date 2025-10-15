@@ -1,15 +1,39 @@
-import { motion } from 'framer-motion';
-import { Button } from '../components/ui/button';
-import { useApp } from '../contexts/AppContext';
-import { artworks } from '../data/artworks';
-import { ProductCard } from '../components/ProductCard';
-import { ImageWithFallback } from '../components/figma/ImageWithFallback';
-import { ArrowRight, Award, Users, Palette } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { Button } from "../components/ui/button";
+import { useApp, Artwork } from "../contexts/AppContext";
+import { ProductCard } from "../components/ProductCard";
+import { ImageWithFallback } from "../components/figma/ImageWithFallback";
+import { ArrowRight, Award, Users, Palette } from "lucide-react";
 
 export function HomePage() {
-  const { setCurrentPage } = useApp();
-  
-  const featuredArtworks = artworks.slice(0, 3);
+  const { allArtworks, setAllArtworks, setCurrentPage } = useApp();
+  const [loading, setLoading] = useState(true);
+
+  // Fetch artworks if not already loaded
+  useEffect(() => {
+    const fetchArtworks = async () => {
+      if (allArtworks.length > 0) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        const res = await fetch(`${import.meta.env.VITE_SERVER_URL}/api/artworks`);
+        const data: Artwork[] = await res.json();
+        setAllArtworks(data);
+      } catch (err) {
+        console.error("Failed to fetch artworks:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchArtworks();
+  }, []);
+
+  const featuredArtworks = allArtworks.slice(0, 3);
 
   return (
     <div className="min-h-screen">
@@ -23,7 +47,7 @@ export function HomePage() {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent"></div>
         </div>
-        
+
         {/* Floating particles animation */}
         <div className="absolute inset-0 overflow-hidden">
           {[...Array(20)].map((_, i) => (
@@ -33,16 +57,16 @@ export function HomePage() {
               animate={{
                 y: [0, -100, 0],
                 x: [0, Math.random() * 100 - 50, 0],
-                opacity: [0, 1, 0]
+                opacity: [0, 1, 0],
               }}
               transition={{
                 duration: 8 + Math.random() * 4,
                 repeat: Infinity,
-                delay: Math.random() * 4
+                delay: Math.random() * 4,
               }}
               style={{
                 left: `${Math.random() * 100}%`,
-                top: `${80 + Math.random() * 20}%`
+                top: `${80 + Math.random() * 20}%`,
               }}
             />
           ))}
@@ -57,7 +81,7 @@ export function HomePage() {
           >
             Bhavitavya Kala
           </motion.h1>
-          
+
           <motion.p
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -66,35 +90,25 @@ export function HomePage() {
           >
             Where Divinity Meets Canvas
           </motion.p>
-          
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.6 }}
-            className="text-lg mb-12 text-white/90 max-w-2xl mx-auto"
-          >
-            Contemporary figurative and mythological art that bridges the sacred and the modern, 
-            creating visual narratives that speak to the soul.
-          </motion.p>
-          
+
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.8 }}
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
-            <Button 
+            <Button
               size="lg"
-              onClick={() => setCurrentPage('shop')}
+              onClick={() => setCurrentPage("shop")}
               className="bg-accent hover:bg-accent/90 text-primary group"
             >
               Explore Artworks
               <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
             </Button>
-            <Button 
+            <Button
               size="lg"
               variant="outline"
-              onClick={() => setCurrentPage('portfolio')}
+              onClick={() => setCurrentPage("portfolio")}
               className="border-white text-white hover:bg-white hover:text-primary bg-white/10 backdrop-blur-sm cursor-pointer"
             >
               Artist Portfolio
@@ -119,36 +133,41 @@ export function HomePage() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredArtworks.map((artwork, index) => (
-              <motion.div
-                key={artwork.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8, delay: index * 0.2 }}
-              >
-                <ProductCard artwork={artwork} />
-              </motion.div>
-            ))}
-          </div>
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="bg-muted-foreground/10 rounded-lg h-80 animate-pulse"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredArtworks.map((artwork) => (
+                <ProductCard key={artwork.id} artwork={artwork} />
+              ))}
+            </div>
+          )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="text-center mt-12"
-          >
-            <Button 
-              size="lg"
-              variant="outline"
-              onClick={() => setCurrentPage('shop')}
-              className="border-accent text-accent hover:bg-accent hover:text-primary"
+          {!loading && allArtworks.length > 3 && (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.6 }}
+              className="text-center mt-12"
             >
-              View All Artworks
-            </Button>
-          </motion.div>
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => setCurrentPage("shop")}
+                className="border-accent text-accent hover:bg-accent hover:text-primary"
+              >
+                View All Artworks
+              </Button>
+            </motion.div>
+          )}
         </div>
       </section>
 
@@ -178,12 +197,10 @@ export function HomePage() {
             >
               <h2 className="text-4xl md:text-5xl font-serif">The Artist</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                Through the marriage of traditional spiritual themes with contemporary artistic expression, 
-                each piece becomes a bridge between the ancient and the modern, the sacred and the accessible.
+                Through the marriage of traditional spiritual themes with contemporary artistic expression, each piece becomes a bridge between the ancient and the modern, the sacred and the accessible.
               </p>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                With years of dedication to mastering both classical techniques and modern interpretations, 
-                the journey continues to explore the depths of human consciousness through divine imagery.
+                With years of dedication to mastering both classical techniques and modern interpretations, the journey continues to explore the depths of human consciousness through divine imagery.
               </p>
 
               {/* Stats */}
@@ -211,9 +228,9 @@ export function HomePage() {
                 </div>
               </div>
 
-              <Button 
+              <Button
                 size="lg"
-                onClick={() => setCurrentPage('portfolio')}
+                onClick={() => setCurrentPage("portfolio")}
                 className="bg-primary hover:bg-primary/90"
               >
                 View Portfolio
