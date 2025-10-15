@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { useApp } from "../contexts/AppContext";
 
 export function CommunityPage() {
-  const { isLoggedIn, setShowLoginModal } = useApp();
+  const { isLoggedIn, setShowLoginModal, user } = useApp();
   const [joinForm, setJoinForm] = useState({
     name: "",
     email: "",
@@ -117,6 +117,19 @@ export function CommunityPage() {
       {/* Join Form Section */}
       <section className="py-20 px-4">
         <div className="max-w-4xl mx-auto">
+          {!user?.isArtist && isLoggedIn && (
+            <div className="text-center mb-8">
+              <Button
+                size="lg"
+                className="bg-gradient-spiritual text-primary-foreground"
+                onClick={() => toast.success('Artist request submitted! We will review your application.')}
+              >
+                <Mail className="w-5 h-5 mr-2" />
+                Send Request to Become Artist
+              </Button>
+            </div>
+          )}
+          
           <Card className="p-8 md:p-12">
             <div className="text-center mb-8">
               <h2 className="text-4xl text-primary mb-4">Become a Bhavitavya Artist</h2>
@@ -214,6 +227,17 @@ export function CommunityPage() {
 }
 
 function ArtistGrid({ artists }: { artists: typeof allArtists }) {
+  const { setSelectedArtist, setCurrentPage } = useApp();
+
+  const handleViewProfile = (artist: any) => {
+    setSelectedArtist({
+      ...artist,
+      profileImage: artist.profileImage || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&auto=format&fit=crop",
+      portfolio: []
+    });
+    setCurrentPage('artist-profile');
+  };
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {artists.map((artist, index) => (
@@ -250,8 +274,13 @@ function ArtistGrid({ artists }: { artists: typeof allArtists }) {
             </div>
 
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" className="flex-1">
-                View Portfolio
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="flex-1"
+                onClick={() => handleViewProfile(artist)}
+              >
+                View Profile
               </Button>
               <Button variant="ghost" size="sm">
                 <Instagram className="w-4 h-4" />
@@ -289,58 +318,76 @@ const benefits = [
 
 const allArtists = [
   {
+    id: "artist-1",
     name: "Priya Sharma",
+    email: "priya@bhavitavyakala.com",
     specialty: "Madhubani & Mithila Art",
     bio: "Traditional artist specializing in Bihar's ancient Madhubani painting style with contemporary themes.",
     artworks: 42,
     followers: "2.3k",
     featured: true,
-    coverImage: "https://images.unsplash.com/photo-1577083552792-a0d461cb1dd6?w=800&auto=format&fit=crop"
+    coverImage: "https://images.unsplash.com/photo-1577083552792-a0d461cb1dd6?w=800&auto=format&fit=crop",
+    profileImage: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&auto=format&fit=crop"
   },
   {
+    id: "artist-2",
     name: "Arjun Patel",
+    email: "arjun@bhavitavyakala.com",
     specialty: "Contemporary Mythological",
     bio: "Blending modern techniques with timeless stories of gods and goddesses.",
     artworks: 35,
     followers: "1.8k",
     featured: true,
-    coverImage: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=800&auto=format&fit=crop"
+    coverImage: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=800&auto=format&fit=crop",
+    profileImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop"
   },
   {
+    id: "artist-3",
     name: "Kavya Menon",
+    email: "kavya@bhavitavyakala.com",
     specialty: "Tanjore Paintings",
     bio: "Master of traditional South Indian Tanjore art with gold foil embellishments.",
     artworks: 28,
     followers: "1.5k",
     featured: true,
-    coverImage: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=800&auto=format&fit=crop"
+    coverImage: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=800&auto=format&fit=crop",
+    profileImage: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&auto=format&fit=crop"
   },
   {
+    id: "artist-4",
     name: "Rohan Das",
+    email: "rohan@bhavitavyakala.com",
     specialty: "Warli Art",
     bio: "Preserving Maharashtra's tribal Warli tradition with spiritual narratives.",
     artworks: 31,
     followers: "1.2k",
     featured: false,
-    coverImage: "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=800&auto=format&fit=crop"
+    coverImage: "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=800&auto=format&fit=crop",
+    profileImage: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop"
   },
   {
+    id: "artist-5",
     name: "Anjali Reddy",
+    email: "anjali@bhavitavyakala.com",
     specialty: "Miniature Paintings",
     bio: "Creating intricate Rajasthani miniatures depicting divine stories.",
     artworks: 24,
     followers: "980",
     featured: false,
-    coverImage: "https://images.unsplash.com/photo-1561214115-f2f134cc4912?w=800&auto=format&fit=crop"
+    coverImage: "https://images.unsplash.com/photo-1561214115-f2f134cc4912?w=800&auto=format&fit=crop",
+    profileImage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop"
   },
   {
+    id: "artist-6",
     name: "Vikram Singh",
+    email: "vikram@bhavitavyakala.com",
     specialty: "Pichwai Art",
     bio: "Devotional art celebrating Lord Krishna in traditional Nathdwara style.",
     artworks: 19,
     followers: "750",
     featured: false,
-    coverImage: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=800&auto=format&fit=crop"
+    coverImage: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=800&auto=format&fit=crop",
+    profileImage: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop"
   }
 ];
 

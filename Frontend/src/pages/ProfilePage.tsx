@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 export function ProfilePage() {
-  const { user, setCurrentPage, orders, wishlistItems } = useApp();
+  const { user, setCurrentPage, orders, wishlistItems, toggleAdmin, isAdmin } = useApp();
   const [isEditing, setIsEditing] = useState(false);
   const [profileData, setProfileData] = useState({
     name: user?.name || 'Demo User',

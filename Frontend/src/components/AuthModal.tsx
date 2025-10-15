@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
+import { X, Mail, Lock, User, Eye, EyeOff, Shield } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -8,7 +8,7 @@ import { Separator } from './ui/separator';
 import { useApp } from '../contexts/AppContext';
 
 export function AuthModal() {
-  const { showLoginModal, setShowLoginModal, login, register } = useApp();
+  const { showLoginModal, setShowLoginModal, login, register, setCurrentPage } = useApp();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -35,7 +35,17 @@ export function AuthModal() {
 
   const handleGoogleLogin = () => {
     // Mock Google login
-    login('user@gmail.com', 'password');
+    window.open("http://localhost:5000/api/auth/google", "_self");
+    //login('user@gmail.com', 'password');
+  };
+
+  const handleAdminLogin = async () => {
+    // Login as admin user
+    const success = await login('admin@bhavitavyakala.com', 'admin123');
+    if (success) {
+      // Navigate to admin dashboard in same window
+      setCurrentPage('admin');
+    }
   };
 
   const resetForm = () => {
@@ -96,7 +106,7 @@ export function AuthModal() {
             <Button
               type="button"
               variant="outline"
-              className="w-full mb-6"
+              className="w-full mb-3"
               onClick={handleGoogleLogin}
               disabled={isLoading}
             >
@@ -119,6 +129,18 @@ export function AuthModal() {
                 />
               </svg>
               Continue with Google
+            </Button>
+
+            {/* Admin Login Button */}
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full mb-6 border-accent/30 hover:bg-accent/5 hover:border-accent/50"
+              onClick={handleAdminLogin}
+              disabled={isLoading}
+            >
+              <Shield className="h-4 w-4 mr-2 text-accent" />
+              Login into Admin Account
             </Button>
 
             <div className="relative mb-6">

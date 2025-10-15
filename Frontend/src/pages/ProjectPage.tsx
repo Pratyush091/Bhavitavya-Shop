@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { Upload, Phone, Send } from "lucide-react";
+import { Upload, Phone, Send, Briefcase } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { Label } from "../components/ui/label";
 import { Card } from "../components/ui/card";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
+import { useApp } from "../contexts/AppContext";
 import { toast } from "sonner";
 
 export function ProjectPage() {
+  const { createProject, user, isLoggedIn, setShowLoginModal, setCurrentPage } = useApp();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -16,6 +18,7 @@ export function ProjectPage() {
     projectType: "",
     description: "",
     budget: "",
+    deadline: "",
   });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
@@ -33,7 +36,23 @@ export function ProjectPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success("Project request submitted! Our team will contact you soon.");
+    if (!isLoggedIn) {
+      setShowLoginModal(true);
+      return;
+    }
+    
+    // Create project
+    createProject({
+      title: formData.projectType,
+      description: formData.description,
+      budget: formData.budget,
+      deadline: formData.deadline,
+      clientName: user?.name || formData.name,
+      clientEmail: user?.email || formData.email,
+      status: 'pending'
+    });
+    
+    toast.success("Project request submitted! Artists can now apply to your project.");
     // Reset form
     setFormData({
       name: "",
@@ -42,6 +61,7 @@ export function ProjectPage() {
       projectType: "",
       description: "",
       budget: "",
+      deadline: "",
     });
     setSelectedFile(null);
   };
@@ -67,10 +87,21 @@ export function ProjectPage() {
           <h1 className="text-5xl md:text-6xl text-primary-foreground mb-6">
             Custom Art & Interior Projects
           </h1>
-          <p className="text-xl text-primary-foreground/90 max-w-2xl mx-auto">
+          <p className="text-xl text-primary-foreground/90 max-w-2xl mx-auto mb-8">
             Transform your space with bespoke spiritual art. From personal portraits to large-scale installations, 
             we bring your vision to life with divine elegance.
           </p>
+          <div className="flex gap-4 justify-center">
+            <Button 
+              size="lg"
+              variant="outline"
+              className="bg-primary-foreground/10 backdrop-blur-sm border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20"
+              onClick={() => setCurrentPage('projects-list')}
+            >
+              <Briefcase className="w-5 h-5 mr-2" />
+              Browse All Projects
+            </Button>
+          </div>
         </div>
       </section>
 
@@ -183,15 +214,30 @@ export function ProjectPage() {
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="budget">Estimated Budget</Label>
-                <Input
-                  id="budget"
-                  name="budget"
-                  value={formData.budget}
-                  onChange={handleInputChange}
-                  placeholder="Your budget range (optional)"
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="budget">Estimated Budget *</Label>
+                  <Input
+                    id="budget"
+                    name="budget"
+                    value={formData.budget}
+                    onChange={handleInputChange}
+                    placeholder="e.g., ₹50,000 - ₹100,000"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="deadline">Expected Deadline *</Label>
+                  <Input
+                    id="deadline"
+                    name="deadline"
+                    value={formData.deadline}
+                    onChange={handleInputChange}
+                    placeholder="e.g., 2-3 months"
+                    required
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">

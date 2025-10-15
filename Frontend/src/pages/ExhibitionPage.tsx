@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { useApp } from "../contexts/AppContext";
 
 export function ExhibitionPage() {
-  const { isLoggedIn, setShowLoginModal } = useApp();
+  const { isLoggedIn, setShowLoginModal, exhibitions, registerForExhibition } = useApp();
   const [organizeForm, setOrganizeForm] = useState({
     name: "",
     email: "",
@@ -44,12 +44,12 @@ export function ExhibitionPage() {
     setOrganizeForm(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleRegisterEvent = (eventName: string) => {
+  const handleRegisterEvent = (exhibitionId: string) => {
     if (!isLoggedIn) {
       setShowLoginModal(true);
       return;
     }
-    toast.success(`Successfully registered for ${eventName}! Check your email for details.`);
+    registerForExhibition(exhibitionId);
   };
 
   return (
@@ -96,8 +96,8 @@ export function ExhibitionPage() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {upcomingEvents.map((event, index) => (
-                  <Card key={index} className="overflow-hidden hover:shadow-spiritual-hover transition-shadow duration-300">
+                {exhibitions.map((event) => (
+                  <Card key={event.id} className="overflow-hidden hover:shadow-spiritual-hover transition-shadow duration-300">
                     <div className="aspect-[16/9] relative overflow-hidden bg-muted">
                       <ImageWithFallback
                         src={event.image}
@@ -135,10 +135,17 @@ export function ExhibitionPage() {
 
                       <div className="flex gap-3">
                         <Button 
-                          className="flex-1 bg-primary hover:bg-primary/90"
-                          onClick={() => handleRegisterEvent(event.title)}
+                          className={`flex-1 ${event.registered ? 'bg-green-600 hover:bg-green-700' : 'bg-primary hover:bg-primary/90'}`}
+                          onClick={() => handleRegisterEvent(event.id)}
                         >
-                          Register Now
+                          {event.registered ? (
+                            <>
+                              <span className="mr-2">✓</span>
+                              Registered
+                            </>
+                          ) : (
+                            'Register Now'
+                          )}
                         </Button>
                         <Button variant="outline">
                           <ExternalLink className="w-4 h-4" />

@@ -14,7 +14,8 @@ export function Navbar() {
     setCurrentPage, 
     cartItems, 
     user, 
-    isLoggedIn, 
+    isLoggedIn,
+    isAdmin,
     logout, 
     setShowLoginModal,
     toggleLogin
@@ -35,11 +36,11 @@ export function Navbar() {
   const navItems = [
     { name: "Home", page: "home" },
     { name: "Gallery", page: "shop" },
-    { name: "Portfolio", page: "portfolio" },
     { name: "Project", page: "project" },
     { name: "Community", page: "community" },
     { name: "Exhibition", page: "exhibition" },
     { name: "Art AI", page: "art-ai" },
+    { name: "Portfolio", page: "portfolio" },
     { name: "Contact", page: "contact" },
   ];
 
@@ -117,6 +118,15 @@ export function Navbar() {
                     <Heart className="h-4 w-4 mr-2" />
                     Wishlist
                   </DropdownMenuItem>
+                  {isAdmin && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => handleProfileAction('admin')} className="cursor-pointer">
+                        <Settings className="h-4 w-4 mr-2" />
+                        Admin Dashboard
+                      </DropdownMenuItem>
+                    </>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive">
                     <LogOut className="h-4 w-4 mr-2" />
@@ -221,8 +231,17 @@ export function Navbar() {
                         <Heart className="h-4 w-4 mr-2" />
                         Wishlist
                       </DropdownMenuItem>
+                      {isAdmin && (
+                        <>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => handleProfileAction('admin')} className="cursor-pointer">
+                            <Settings className="h-4 w-4 mr-2" />
+                            Admin Dashboard
+                          </DropdownMenuItem>
+                        </>
+                      )}
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive">
+                      <DropdownMenuItem onClick={() => handleProfileAction('logout')} className="cursor-pointer text-destructive">
                         <LogOut className="h-4 w-4 mr-2" />
                         Logout
                       </DropdownMenuItem>

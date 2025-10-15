@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { AuthModal } from "./components/AuthModal";
@@ -13,12 +14,24 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { WishlistPage } from "./pages/WishlistPage";
 import { ProjectPage } from "./pages/ProjectPage";
+import { ProjectsListPage } from "./pages/ProjectsListPage";
 import { CommunityPage } from "./pages/CommunityPage";
 import { ExhibitionPage } from "./pages/ExhibitionPage";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { ArtistProfilePage } from "./pages/ArtistProfilePage";
 import { Toaster } from "./components/ui/sonner";
 
 function AppContent() {
-  const { currentPage } = useApp();
+  const { currentPage, setCurrentPage } = useApp();
+
+  // Check URL parameters for page routing (for opening in new tabs)
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const page = urlParams.get('page');
+    if (page) {
+      setCurrentPage(page);
+    }
+  }, [setCurrentPage]);
 
   const renderPage = () => {
     switch (currentPage) {
@@ -44,10 +57,16 @@ function AppContent() {
         return <WishlistPage />;
       case 'project':
         return <ProjectPage />;
+      case 'projects-list':
+        return <ProjectsListPage />;
       case 'community':
         return <CommunityPage />;
       case 'exhibition':
         return <ExhibitionPage />;
+      case 'admin':
+        return <AdminDashboardPage />;
+      case 'artist-profile':
+        return <ArtistProfilePage />;
       case 'art-ai':
         return <div className="min-h-screen pt-32 pb-20 px-4 text-center">
           <h1 className="text-4xl text-primary mb-4">Art AI</h1>
