@@ -35,7 +35,7 @@ export function Navbar() {
 
   const navItems = [
     { name: "Home", page: "home" },
-    { name: "Gallery", page: "shop" },
+    // { name: "Gallery", page: "shop" },
     { name: "Project", page: "project" },
     { name: "Community", page: "community" },
     { name: "Exhibition", page: "exhibition" },
@@ -80,17 +80,6 @@ export function Navbar() {
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center space-x-4">
             {/* Login Toggle */}
-            <div className="flex items-center space-x-2">
-              <Label htmlFor="desktop-login-toggle" className="text-sm text-muted-foreground">
-                {isLoggedIn ? 'On' : 'Off'}
-              </Label>
-              <Switch
-                id="desktop-login-toggle"
-                checked={isLoggedIn}
-                onCheckedChange={toggleLogin}
-                className="cursor-pointer"
-              />
-            </div>
             
             {/* Profile/Login Button */}
             {isLoggedIn ? (

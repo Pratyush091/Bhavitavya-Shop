@@ -102,7 +102,7 @@ export function AuthModal() {
               </p>
             </div>
 
-            {/* Google Login Button */}
+            {/* Google Login Button 
             <Button
               type="button"
               variant="outline"
@@ -129,7 +129,7 @@ export function AuthModal() {
                 />
               </svg>
               Continue with Google
-            </Button>
+            </Button>*/}
 
             {/* Admin Login Button */}
             <Button
